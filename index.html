@@ -9,12 +9,13 @@
 <meta property="og:title" content="DinDin 生日快樂 ✦ 生日故事書">
 <meta property="og:description" content="翻開這本故事書，往下滑 ✦ 12.14">
 <meta property="og:image" content="https://jimmyxxu.github.io/dindin-birthday/img/thumb.jpg">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1280"><meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://jimmyxxu.github.io/dindin-birthday/img/thumb.jpg">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="img/lq_D.webp"><link rel="preload" as="image" href="img/lq_I.webp"><link rel="preload" as="image" href="img/lq_N.webp">
 <link rel="preload" as="image" href="img/sky.webp">
 <link rel="preload" as="image" href="img/p/cover.webp">
 <link rel="preload" as="image" href="img/pups.webp">
@@ -71,6 +72,23 @@ button{font:inherit;cursor:pointer;color:inherit}
 </style>
 <style id="wstepfix">@media(max-width:700px){#wish .wc.msg{margin-top:2.6rem}}</style>
 <style id="azoomcss">#azoom{position:absolute;left:0;top:0;z-index:20;transform-origin:50% 50%;will-change:transform;overflow:hidden;pointer-events:none;box-shadow:0 20px 50px -20px rgba(20,10,50,.5)}#azoom img{display:block;width:100%;height:100%;object-fit:cover}#album .sheet{will-change:auto!important}#grid .fr:not(.hero1){will-change:opacity,transform}#aHead{will-change:opacity}</style>
+<style id="liquid">
+#dd .lt,#dd2 .lt{color:transparent!important;background:none!important;-webkit-text-fill-color:transparent}
+#dd .lt::before,#dd2 .lt::before{content:"";position:absolute;left:-45%;right:-45%;top:-35%;bottom:-35%;background:center/100% 100% no-repeat;pointer-events:none}
+#dd .lt[data-c=D i]::before,#dd2 .lt[data-c=D i]::before{background-image:url(img/lq_D.webp)}
+#dd .lt[data-c=I i]::before,#dd2 .lt[data-c=I i]::before{background-image:url(img/lq_I.webp)}
+#dd .lt[data-c=N i]::before,#dd2 .lt[data-c=N i]::before{background-image:url(img/lq_N.webp)}
+#dd .lt::after,#dd2 .lt::after{content:"";position:absolute;left:-45%;right:-45%;top:-35%;bottom:-35%;pointer-events:none;
+ -webkit-mask:var(--lm) center/100% 100% no-repeat;mask:var(--lm) center/100% 100% no-repeat;
+ background:linear-gradient(105deg,transparent 40%,rgba(255,255,240,.85) 49%,rgba(255,250,220,.35) 52%,transparent 60%) no-repeat;background-size:300% 100%;background-position:150% 0;
+ animation:lqsheen 6s cubic-bezier(.45,0,.2,1) infinite}
+#dd .lt[data-c=D i],#dd2 .lt[data-c=D i]{--lm:url(img/lq_D.webp)}#dd .lt[data-c=I i],#dd2 .lt[data-c=I i]{--lm:url(img/lq_I.webp)}#dd .lt[data-c=N i],#dd2 .lt[data-c=N i]{--lm:url(img/lq_N.webp)}
+#dd .lt:nth-child(2)::after,#dd2 .lt:nth-child(2)::after{animation-delay:.12s}#dd .lt:nth-child(3)::after,#dd2 .lt:nth-child(3)::after{animation-delay:.24s}#dd .lt:nth-child(4)::after,#dd2 .lt:nth-child(4)::after{animation-delay:.36s}#dd .lt:nth-child(5)::after,#dd2 .lt:nth-child(5)::after{animation-delay:.48s}#dd .lt:nth-child(6)::after,#dd2 .lt:nth-child(6)::after{animation-delay:.6s}
+@keyframes lqsheen{0%,55%{background-position:150% 0}85%,100%{background-position:-50% 0}}
+.dd{filter:drop-shadow(0 0 18px rgba(255,205,110,.4)) drop-shadow(0 14px 22px rgba(10,5,40,.55))!important}
+@media(max-width:700px){.dd{filter:drop-shadow(0 0 10px rgba(255,205,110,.35)) drop-shadow(0 8px 12px rgba(10,5,40,.45))!important}}
+@media(prefers-reduced-motion:reduce),(max-width:700px),(pointer:coarse){#dd .lt::after,#dd2 .lt::after{display:none}}
+</style>
 </head>
 <body>
 <div id="sky" aria-hidden="true">
@@ -808,7 +826,7 @@ body::after{opacity:.05}
 </style>
 <style id="perf">
 .stick{contain:layout paint}
-#hero,#story,#dogs,#cats,#why,#album,#angels,#outro{content-visibility:auto;contain-intrinsic-size:auto 100vw auto 300vh}
+.scene.far>.stick{display:none}
 
 .lt{will-change:auto}
 @media(max-width:700px),(pointer:coarse){
@@ -1098,10 +1116,10 @@ const pawI=(c="")=>`<svg class="${c}" viewBox="0 0 24 24"><use href="#paw"/></sv
 
 /* ---- DinDin 字樣 ---- */
 const word=CONFIG.name;
-const buildWord=el=>{el.innerHTML=`<span class="fz">${[...word].map(c=>`<span class="lt">${esc(c)}<i class="bl"></i></span>`).join("")}</span>`};
+const buildWord=el=>{el.innerHTML=`<span class="fz">${[...word].map(c=>`<span class="lt" data-c="${esc(c)}">${esc(c)}<i class="bl"></i></span>`).join("")}</span>`};
 buildWord($("#dd"));buildWord($("#dd2"));
 let XH=.4;
-function fitLogo(){["#dd","#dd2"].forEach(id=>{const h=$(id);h.style.fontSize="";const fs=parseFloat(getComputedStyle(h).fontSize),w=h.querySelector(".fz").offsetWidth,max=innerWidth*(mob()?.9:.86);if(w>max)h.style.fontSize=(fs*max/w)+"px"});
+function fitLogo(){["#dd","#dd2"].forEach(id=>{const h=$(id);if(h.closest(".scene.far"))return;h.style.fontSize="";const fs=parseFloat(getComputedStyle(h).fontSize),w=h.querySelector(".fz").offsetWidth,max=innerWidth*(mob()?.9:.8);if(w>max)h.style.fontSize=(fs*max/w)+"px"});
   try{const c=document.createElement("canvas").getContext("2d"),cs=getComputedStyle($("#dd"));c.font=`${cs.fontStyle} ${cs.fontWeight} 1000px ${cs.fontFamily}`;XH=c.measureText("n").actualBoundingBoxAscent/1000||.4}catch(e){}}
 fitLogo();
 const seeds=[...word].map((_,i)=>({x:(i-(word.length-1)/2)*(.45+Math.random()*.3),y:(Math.random()-.75)*1.2,r:(Math.random()-.5)*80}));
@@ -1363,7 +1381,7 @@ const frame=()=>{ticking=false;
   const max=document.documentElement.scrollHeight-innerHeight;$("#bar").style.transform=`scaleX(${max>0?scrollY/max:0})`;
   const now=performance.now(),dt=Math.min(64,now-(frame._t||now));frame._t=now;const k=RM?1:1-Math.exp(-dt/95);let more=false;
   scenes.forEach(([el,fn])=>{if(!live(el)){el._sp=null;return}const t=prog(el);if(el._sp==null||!el._lv)el._sp=t;else{el._sp+=(t-el._sp)*k;if(Math.abs(t-el._sp)<.0004)el._sp=t;else more=true}el._lv=1;if(el.id!=="hero"&&el.id!=="outro")fn(el._sp)});
-  scenes.forEach(([el])=>{if(!live(el))el._lv=0});
+  scenes.forEach(([el])=>{if(!live(el))el._lv=0;const g=geo(el),tp=g.t-scrollY,f=!(tp+g.h>-VH*1.5&&tp<VH*2.5);if(el._far!==f){el._far=f;el.classList.toggle("far",f);if(!f&&(el.id==="hero"||el.id==="outro"))fitLogo()}});
   if(more)req();
   if(live(mqEl)){const t=geo(mqEl).t-scrollY;$("#m1").style.transform=`translateX(${t*.4-innerWidth*.6}px)`;$("#m2").style.transform=`translateX(${-t*.4-innerWidth*.9}px)`}
   chapter();

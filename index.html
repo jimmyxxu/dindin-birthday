@@ -1015,7 +1015,7 @@ html[data-tod="day"] .zh,html[data-tod="day"] .lab{text-shadow:0 1px 8px rgba(40
   const sk=Math.min(1,t/.74),sy=Math.sin(Math.PI*sk);sun.style.transform=`translate(${L(.18,.86,sk)*innerWidth}px,${(.8-sy*.62)*innerHeight}px)`;sun.style.opacity=t<.74?Math.min(1,sy*1.8+.25):Math.max(0,1-(t-.74)/.04);
   const mk=Math.min(1,Math.max(0,(t-.74)/.26));mo.style.transform=`translate(${L(.92,.72,mk)*innerWidth}px,${(.75-Math.sin(mk*Math.PI/2)*.6)*innerHeight}px)`;mo.style.opacity=Math.min(1,mk*2.5);
   document.documentElement.dataset.tod=t<.12?"dawn":t<.56?"day":t<.8?"dusk":"night"};
- const sky=()=>{const max=document.documentElement.scrollHeight-innerHeight;return max>0?scrollY/max:0};
+ const sky=()=>{const max=(window.__doch||document.documentElement.scrollHeight)-innerHeight;return max>0?scrollY/max:0};
  (function draw(now){now=now||0;x.clearRect(0,0,W,H);gx+=(mx-gx)*.14;gy+=(my-gy)*.14;sp.style.transform=bs.style.transform=`translate(${gx}px,${gy}px)`;if(!matchMedia("(pointer:fine)").matches&&now-lastT>1600){sp.classList.remove("lit");bs.classList.remove("lit")}const t=sky();applyDay(t);
   for(const s of S){const dd=Math.hypot(s.x-gx,s.y-gy),nb=Math.max(0,1-dd/220);const a=Math.min(1,(RM?.8:.45+.55*Math.sin(now/1000*s.s+s.p))+nb*.8),rr=s.r*(1+nb*1.6);x.globalAlpha=Math.min(1,a*(.08+.92*DAY.star)+nb*.6);x.fillStyle="#fff6d8";x.beginPath();x.arc(s.x,s.y,rr,0,7);x.fill();
    if(rr>1.4){x.globalAlpha=a*.4;x.fillRect(s.x-rr*3,s.y-.4,rr*6,.8);x.fillRect(s.x-.4,s.y-rr*3,.8,rr*6)}}
@@ -1198,8 +1198,8 @@ picker.addEventListener("change",()=>{const f=picker.files[0];if(f&&targetK){con
 
 /* ---- 捲動引擎 ---- */
 /* section positions are measured once (and on resize), then prog/live are pure math on scrollY */
-const GEO=new Map();let geoOK=false;const vhP=document.createElement("i");vhP.style.cssText="position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";document.body.appendChild(vhP);const svh=()=>vhP.offsetHeight||innerHeight;let VH=svh();
-const measure=()=>{GEO.clear();VH=svh();document.querySelectorAll("section, .mq").forEach(el=>{let t=0,n=el;while(n){t+=n.offsetTop;n=n.offsetParent}GEO.set(el,{t,h:el.offsetHeight})});geoOK=true};
+let EP=0;const OW=(el,k="offsetWidth")=>{const c=el._oc||(el._oc={e:-1,w:{}});if(c.e!==EP){c.e=EP;c.w={}}return c.w[k]??(c.w[k]=el[k])};const GEO=new Map();let geoOK=false;const vhP=document.createElement("i");vhP.style.cssText="position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";document.body.appendChild(vhP);const svh=()=>vhP.offsetHeight||innerHeight;let VH=svh();
+const measure=()=>{GEO.clear();VH=svh();EP++;window.__doch=document.documentElement.scrollHeight;document.querySelectorAll("section, .mq").forEach(el=>{let t=0,n=el;while(n){t+=n.offsetTop;n=n.offsetParent}GEO.set(el,{t,h:el.offsetHeight})});geoOK=true};
 const geo=el=>{if(!geoOK)measure();let g=GEO.get(el);if(!g){measure();g=GEO.get(el)||{t:0,h:0}}return g};
 const prog=el=>{const g=geo(el),d=g.h-VH;return d>0?cl((scrollY-g.t)/d):0};
 const live=el=>{const g=geo(el),top=g.t-scrollY;return top+g.h>-60&&top<VH+60};
@@ -1249,7 +1249,7 @@ function closeStep(q){
   $("#fpcap").style.opacity="";
 }
 function cardsStep(stage,duo,p,poms){
-    const cs=$$(stage+" .card");if(!cs.length)return;const w=cs[0].offsetWidth,e=ease(seg(p,.06,.5)),f=ease(seg(p,.18,.62)),gap=Math.min(innerWidth*.05,56);
+    const cs=$$(stage+" .card");if(!cs.length)return;const w=OW(cs[0]),e=ease(seg(p,.06,.5)),f=ease(seg(p,.18,.62)),gap=Math.min(innerWidth*.05,56);
     cs.forEach((c,i)=>{const sg=i?1:-1,t=c._t||{x:0,y:0};
       c.style.transform=`translateX(${sg*e*(w/2+gap/2)}px) translateY(${(1-e)*(i?-8:8)}px) rotate(${sg*(1-e)*5+sg*e*1.5}deg) scale(${lerp(.9,1,e)})`;c.style.zIndex=i?1:2;
       const ang=lerp(180,0,f)+t.y,fr=c.querySelector(".front"),bk=c.querySelector(".back"),showB=Math.abs(ang)>90;
@@ -1292,10 +1292,10 @@ const S={
     $("#sBub").style.transform=`translate(${o*W*.15}px,${-o*30}px)`;$("#sBub").style.opacity=1-o;
     $("#vtR").style.transform=`translateY(${-o*60}px)`;$("#vtR").style.opacity=1-o;$("#vtL").style.opacity=1-o;
     $("#mL").style.opacity=$("#mR").style.opacity=1-o;$("#sBadge").style.opacity=1-seg(p,0,.05);
-    const b=$("#burst"),bs=b.offsetWidth;b.style.left=(mob()?r.l-bs*.4:r.l+r.w-bs*.6)+"px";b.style.top=(r.t-bs*.35)+"px";b.style.opacity=1-seg(p,.08,.22);
+    const b=$("#burst"),bs=OW(b);b.style.left=(mob()?r.l-bs*.4:r.l+r.w-bs*.6)+"px";b.style.top=(r.t-bs*.35)+"px";b.style.opacity=1-seg(p,.08,.22);
     const zl=$("#sZh"),bu=$("#sBub");
-    if(mob()){zl.style.left=(r.l+r.w-zl.offsetWidth+12)+"px";zl.style.top=(r.t-zl.offsetHeight*.55)+"px"}
-    else{zl.style.left=Math.max(24,r.l-zl.offsetWidth-80)+"px";zl.style.top=(H*.5)+"px";bu.style.left=(r.l+r.w+70)+"px";bu.style.top=(H*.44)+"px"}
+    if(mob()){zl.style.left=(r.l+r.w-OW(zl)+12)+"px";zl.style.top=(r.t-OW(zl,"offsetHeight")*.55)+"px"}
+    else{zl.style.left=Math.max(24,r.l-OW(zl)-80)+"px";zl.style.top=(H*.5)+"px";bu.style.left=(r.l+r.w+70)+"px";bu.style.top=(H*.44)+"px"}
     const pq=ease(seg(p,.02,.32));
     $("#pA").style.transform=`translate(${-pq*W*.2}px,${pq*H*.6}px) rotate(${-pq*18}deg)`;
     $("#pB").style.transform=`translate(${pq*W*.2}px,${pq*H*.7}px) rotate(${pq*20}deg)`;
